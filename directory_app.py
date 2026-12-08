@@ -13,7 +13,8 @@ st.title("Alexandria")
 st.caption("A library on FHIR • public directory workbench • read-only")
 st.info("Local operator only. No patient data, clinical transactions, credentials, or conformance claims.")
 st.session_state.setdefault("observations", [])
-st.session_state.setdefault("selected", None)
+st.session_state.setdefault("selected_search", None)
+st.session_state.setdefault("selected_endpoint", None)
 st.session_state.setdefault("comparisons", {})
 
 def fetch(base, path, params=()):
@@ -64,12 +65,20 @@ def render(obs):
         st.write("Returned: " + " · ".join(f"{n} {kind}" for kind,n in counts.items()))
         if "total" in doc:
             st.caption(f"Server-reported search total: {doc['total']}")
-        st.dataframe([w.row(r, mode) for mode,r in records], hide_index=True, use_container_width=True)
+        by_ref = {r.get("resourceType", "") + "/" + r.get("id", ""): r for _,r in records}
+        def readable(r):
+            if r.get("resourceType") == "PractitionerRole":
+                practitioner = by_ref.get(r.get("practitioner", {}).get("reference"))
+                if practitioner:
+                    return w.label(practitioner) + " — " + w.label(r)
+            return w.label(r)
+        rows = [{**w.row(r, mode), "Name": readable(r)} for mode,r in records]
+        st.dataframe(rows, hide_index=True, use_container_width=True)
         index = st.selectbox("Inspect a returned resource", range(len(records)),
-                             format_func=lambda i: f"{records[i][1]['resourceType']} — {w.label(records[i][1])}",
+                             format_func=lambda i: f"{records[i][1]['resourceType']} — {readable(records[i][1])}",
                              key="record-" + str(id(obs)))
         r = records[index][1]
-        st.subheader(w.label(r))
+        st.subheader(readable(r))
         st.caption(f"{r.get('resourceType')}/{r.get('id')} · verification: {w.verification(r)}")
         st.write(w.row(r))
         if r.get("identifier"):
@@ -85,23 +94,24 @@ def render(obs):
                            "Value": w.codings(e["valueCodeableConcept"]) if "valueCodeableConcept" in e
                            else str(e.get("valueBoolean", e.get("valueString", "")))}
                           for e in r.get("extension", [])], hide_index=True)
-        refs = w.references(r)
+        refs = [(k,ref,d or (w.label(by_ref[ref]) if ref in by_ref else ""))
+                for k,ref,d in w.references(r)]
         if refs:
             st.subheader("Relationships")
             st.dataframe([{"Relationship": k, "Reference": ref, "Display": d}
                           for k,ref,d in refs], hide_index=True, use_container_width=True)
             quote = lambda value: json.dumps(str(value), ensure_ascii=False)
             lines = ["digraph {", "rankdir=LR;", "node [shape=box];",
-                     "origin [label=" + quote(w.label(r)) + "];"]
+                     "origin [label=" + quote(readable(r)) + "];"]
             for i,(k,ref,d) in enumerate(refs):
                 lines += [f"n{i} [label=" + quote(d or ref) + "];",
                           f"origin -> n{i} [label=" + quote(k) + "];"]
             st.graphviz_chart("\n".join(lines + ["}"]))
             choices = [ref for _,ref,_ in refs if "/" in ref and w.allowed_path(ref)]
-            if choices and obs["base"] != w.CONTRACT:
+            if choices and obs["base"] != w.CONTRACT and page == "Directory search":
                 target = st.selectbox("Resolve a local reference", choices, key="ref-" + str(id(obs)))
                 if st.button("Read referenced resource", key="resolve-" + str(id(obs))):
-                    st.session_state.selected = fetch(obs["base"], target)
+                    st.session_state.selected_search = fetch(obs["base"], target)
                     st.rerun()
         with st.expander("Selected resource JSON"):
             st.json(r)
@@ -149,18 +159,18 @@ if page == "Directory search":
         go = st.form_submit_button("GET")
     if go:
         try:
-            st.session_state.selected = fetch(base, path, params)
+            st.session_state.selected_search = fetch(base, path, params)
         except (ValueError, OSError) as exc:
             st.error(str(exc))
-    if st.session_state.selected:
-        render(st.session_state.selected)
+    if st.session_state.selected_search:
+        render(st.session_state.selected_search)
 elif page == "Endpoint intelligence":
     base = st.selectbox("Published base", w.BASES)
     path = st.selectbox("Discovery document", w.DISCOVERY)
     if st.button("Retrieve discovery document"):
-        st.session_state.selected = fetch(base, path)
-    if st.session_state.selected:
-        render(st.session_state.selected)
+        st.session_state.selected_endpoint = fetch(base, path)
+    if st.session_state.selected_endpoint:
+        render(st.session_state.selected_endpoint)
 elif page == "Compare sources":
     st.subheader("H6852-026-000 · 2027")
     st.caption("Bounded case study from the December 7 discovery session; no general identity matching.")
