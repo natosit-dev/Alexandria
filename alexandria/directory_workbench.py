@@ -75,7 +75,7 @@ def observe(base, path, params=(), *, root=OBS_ROOT, timeout=15):
             response = exc
         with response:
             out["http_status"] = response.code
-            out["headers"] = list(response.headers.items())
+            out["headers"] = [[name, value] for name, value in response.headers.items()]
             body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             out["outcome"] = "body_limit_exceeded"
