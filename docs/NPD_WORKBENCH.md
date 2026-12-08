@@ -1,4 +1,4 @@
-# Alexandria — directory workbench (v0.1, 2026-12-07)
+# Alexandria — directory workbench (v0.2, 2026-12-08)
 
 ## Purpose
 
@@ -17,12 +17,12 @@ python -m streamlit run directory_app.py --server.address 127.0.0.1
 For offline unit checks:
 
 ```bash
-python -m unittest discover -s tests -p test_directory_workbench.py -v
+python -m unittest discover -s tests -p 'test_directory_*.py' -v
 ```
 
 ## Tutorial walkthrough
 
-1. Directory search: CMS NPD; Organization by name, Lowell. Then PractitionerRole by organization, Organization/1063938934, with includes checked. Read the resource table and relationship graph; resolve an explicit local reference.
+1. Directory search: CMS NPD; Organization by name, Lowell. Select Lowell Anesthesia Associates and use Explore practitioner relationships, then switch to Relationships. Alternatively query Organization/1063938934 in that tab directly. Read returned resource counts, the graph of actual included references and grouped resource tables; resolve an explicit local reference.
 2. Sample InsurancePlan or read 002f5723-ac3b-4ddd-9cd4-467cfa09a1aa. Inspect endpoint references. Resolve each Endpoint to see its published address and verification status.
 3. Endpoint intelligence: request metadata for the two published Devoted bases; optionally SMART or UDAP discovery. View the advertised resource inventory and differences in HTTP behavior.
 4. Compare sources: retrieve both representations of the 2027 H6852-026-000 plan, then payer and network. Plan corroboration requires alias-to-identifier, name and dates. Other associations remain contextual.
@@ -49,4 +49,8 @@ The comparison is a known case study, not an identity resolution engine. A resou
 
 ## Acceptance
 
-Unit tests use fake responses, not production traffic. Owner should exercise all three views with real public data, confirm raw evidence is written and retained, and review the actual display before the tutorial. Local runtime and live requests are not claimed until observed.
+Unit tests use fake responses, not production traffic. Owner should exercise all four functional tabs and History with real public data, confirm raw evidence is written and retained, and review the actual display before the tutorial. Local runtime and live requests are not claimed until observed.
+
+## Presentation revision (v0.2)
+
+Owner direction: retain Streamlit, use tabs for screen types, present human-readable cards/tables, and collapse JSON/HTTP details at the bottom of each tab. Directory search uses a result picker plus resource card; Relationships has returned-resource counts, grouped lists and a graph using actual references; Endpoint intelligence presents reported counts and accumulated discovery results; Compare sources uses a concise semantic field table. History contains the session observation list. Source labels and publication timestamps remain visible; raw payloads, full request URLs, headers and evidence exports are collapsed. Published endpoint addresses and observed HTTP status remain visible in endpoint intelligence because they are the substantive information being examined. No network calls run just by opening tabs. New view-model functions live in alexandria/directory_views.py; the previously qualified GET/evidence layer and harvested modules are unchanged. Dark teal Streamlit theme is a presentation default. No new dependencies. Offline fixtures are illustrative and never presented as live observations; CI exercises the tabs and mocked requests. Fresh live acceptance and visual review remain owner tasks.
