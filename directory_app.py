@@ -9,10 +9,15 @@ import streamlit as st
 
 from alexandria import directory_workbench as w
 from alexandria import directory_views as v
+from alexandria import library_workspace
 
 st.set_page_config(page_title="Alexandria | Directory Workbench", layout="wide")
 st.title("Alexandria")
-st.caption("A library on FHIR · Public directory explorer")
+st.caption("A library on FHIR · Standards and directory workbench")
+workspace = st.sidebar.radio("Alexandria workspace", library_workspace.PAGES, key="alexandria-workspace")
+if workspace != library_workspace.PAGES[0]:
+    library_workspace.render(workspace)
+    st.stop()
 st.caption("Read-only, local use. Published data and observed behavior, not conformance or coverage determinations.")
 for key, default in (("observations", []), ("selected_search", None),
                      ("relationships", None), ("endpoint_results", {}),
