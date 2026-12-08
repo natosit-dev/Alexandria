@@ -7,6 +7,8 @@ on:
       - 'alexandria/directory_workbench.py'
       - 'alexandria/harvest/**'
       - 'directory_app.py'
+      - 'alexandria/directory_views.py'
+      - 'tests/test_directory_views.py'
       - 'tests/test_directory_workbench.py'
       - 'requirements-directory.txt'
       - '.github/workflows/directory-workbench.yml'
@@ -22,14 +24,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -e . -r requirements-directory.txt
       - run: python -m compileall -q alexandria directory_app.py
-      - run: python -m unittest discover -s tests -p test_directory_workbench.py -v
-      - name: Streamlit startup (no network requests)
-        run: |
-          python - <<'PY'
-          from streamlit.testing.v1 import AppTest
-          app = AppTest.from_file("directory_app.py").run(timeout=20)
-          assert not app.exception, app.exception
-          for page in ("Endpoint intelligence", "Compare sources", "Observation history", "Directory search"):
-              app.sidebar.radio[0].set_value(page).run(timeout=20)
-              assert not app.exception, app.exception
-          PY
+      - run: python -m unittest discover -s tests -p 'test_directory_*.py' -v
