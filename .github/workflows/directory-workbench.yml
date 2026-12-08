@@ -8,6 +8,8 @@ on:
       - 'alexandria/harvest/**'
       - 'directory_app.py'
       - 'alexandria/directory_views.py'
+      - 'alexandria/library_workspace.py'
+      - 'tests/test_directory_library_workspace.py'
       - 'tests/test_directory_views.py'
       - 'tests/test_directory_workbench.py'
       - 'requirements-directory.txt'
