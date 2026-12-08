@@ -1,6 +1,7 @@
 """Offline presentation checks using synthetic, nonclinical directory records."""
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
@@ -73,7 +74,7 @@ class UITests(unittest.TestCase):
                 return obs(base,path,PLAN_B)
             return obs(base,path,{"resourceType":"Bundle","entry":[{"resource":ORG,"search":{"mode":"match"}}]})
         with patch.object(w,"observe",side_effect=fake) as network:
-            app = AppTest.from_file("directory_app.py").run(timeout=30)
+            app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "directory_app.py")).run(timeout=30)
             self.assertFalse(app.exception)
             self.assertEqual([t.label for t in app.tabs],
                 ["Directory search","Relationships","Endpoint intelligence","Compare sources","History"])
