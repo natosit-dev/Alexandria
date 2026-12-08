@@ -95,7 +95,7 @@ def resolution_controls(refs, index, base, key, collected):
     if not choices:
         return
     target = st.selectbox("Related resource", list(choices),
-                          format_func=lambda ref: choices[ref] + " · " + ref.split("/")[0],
+                          format_func={ref: label + " · " + ref.split("/")[0] for ref, label in choices.items()}.__getitem__,
                           key=key+"-reference")
     state_key = (key, base, target)
     if st.button("Read related resource", key=key+"-resolve"):
@@ -195,9 +195,11 @@ with search_tab:
                 caption(obs)
                 st.markdown(f"**{len(records):,} returned records**")
                 left,right = st.columns([2,3])
+                # Snapshot labels: tab bodies share module scope, so delayed widget
+                # formatters must not close over records/index that later tabs rebind.
                 with left:
                     picked = st.radio("Search results", range(len(records)),
-                                      format_func=lambda i: v.readable(records[i][1],index),
+                                      format_func=tuple(v.readable(r, index) for _, r in records).__getitem__,
                                       key="search-picked")
                 r = records[picked][1]
                 with right:
@@ -251,7 +253,7 @@ with relationship_tab:
                                          "Related entities":"; ".join(x["label"] for x in refs)})
                         st.dataframe(rows,hide_index=True,use_container_width=True)
                 selected = st.selectbox("Inspect a resource",range(len(records)),
-                    format_func=lambda i: v.readable(records[i][1],index)+" · "+records[i][1]["resourceType"],
+                    format_func=tuple(v.readable(r, index)+" · "+r["resourceType"] for _, r in records).__getitem__,
                     key="rel-selected-"+str(id(obs)))
                 r = records[selected][1]
                 resource_card(r,index,obs["base"])
@@ -371,7 +373,7 @@ with history_tab:
                        "Result":str(o.get("outcome","")).replace("_"," ")} for o in observations],
                      hide_index=True,use_container_width=True)
         idx = st.selectbox("Inspect observation",range(len(observations)),
-                           format_func=lambda i: source(observations[i]["base"])+" · "+urlsplit(observations[i]["url"]).path,
+                           format_func=tuple(source(o["base"])+" · "+urlsplit(o["url"]).path for o in observations).__getitem__,
                            key="history-pick")
         evidence(observations[idx],"history-evidence")
     else:
