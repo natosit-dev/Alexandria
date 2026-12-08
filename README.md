@@ -13,7 +13,7 @@ Alexandria is not a clinical data generator, transaction router, FHIR server, co
 
 > "Yes, harvest. We don't need synthetic patient data. This is a library on FHIR 😜"
 >
-> — Nat Osit, project direction, December 2026
+> — Project owner, December 2026
 
 ## Contents
 
