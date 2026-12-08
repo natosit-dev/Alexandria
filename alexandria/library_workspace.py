@@ -5,6 +5,7 @@ the same on-disk library and use the existing writer lock.
 """
 from pathlib import Path
 import json
+import hashlib
 
 import streamlit as st
 
@@ -41,8 +42,10 @@ def locked(lib, fn):
 def render(page):
     st.sidebar.divider()
     st.sidebar.caption("Local standards library")
-    root = st.sidebar.text_input("Library folder", str(Path.home() / "Documents" / "Alexandria-Library"),
+    root = st.sidebar.text_input("Library folder", st.session_state.get("standards_saved_root",
+                                 str(Path.home() / "Documents" / "Alexandria-Library")),
                                  key="standards-root")
+    st.session_state.standards_saved_root = root
     st.sidebar.caption("Uses the same folder as the Alexandria CLI by default.")
     st.header(page)
     try:
@@ -194,6 +197,7 @@ def collect(lib,state):
             state["discovery"] = result
             state.pop("plan",None)
             state.pop("acquisition",None)
+            state.pop("updates",None)
     inv = state.get("discovery")
     if b.button("Plan missing dependencies"):
         result = execute("Inspecting dependencies",lambda _: discover.dependency_plan(lib))
@@ -227,7 +231,9 @@ def collect(lib,state):
         st.subheader("Review acquisition plan")
         plan_view(plan)
         refresh = st.checkbox("Refresh artifacts already acquired",False)
-        approved = st.checkbox("I have reviewed this plan and want to download its artifacts",False)
+        plan_key = hashlib.sha256(json.dumps(plan, sort_keys=True).encode("utf-8")).hexdigest()
+        approved = st.checkbox("I have reviewed this plan and want to download its artifacts",False,
+                               key="approve-"+plan_key)
         if st.button("Execute acquisition and rebuild index",type="primary",
                      disabled=not approved or not plan.get("items")):
             def run(p):
