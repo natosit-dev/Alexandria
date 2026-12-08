@@ -129,7 +129,9 @@ def label(r):
     if isinstance(name, list):
         return "; ".join(n.get("text") or " ".join([*n.get("given", []), n.get("family", "")]).strip()
                          for n in name)
-    return codings(r.get("code")) or r.get("resourceType", "Resource") + "/" + r.get("id", "")
+    code = r.get("code")
+    title = "; ".join(filter(None, (codings(x) for x in code))) if isinstance(code, list) else codings(code)
+    return title or r.get("resourceType", "Resource") + "/" + r.get("id", "")
 
 def references(r):
     """Only explicit local references; never infer or auto-follow remote URLs."""
@@ -154,30 +156,42 @@ def verification(r):
             return codings(e.get("valueCodeableConcept"))
     return "Not supplied"
 
+def address_text(value):
+    if isinstance(value, str):
+        return value
+    return "; ".join(a.get("text") or ", ".join(filter(None, [*a.get("line", []),
+                     a.get("city"), a.get("state"), a.get("postalCode")]))
+                     for a in (value if isinstance(value, list) else [value]) if isinstance(a, dict))
+
+def concepts(value):
+    return "; ".join(filter(None, (codings(x) for x in
+                      (value if isinstance(value, list) else [value]))))
+
 def row(r, mode=""):
     return {"Resource": r.get("resourceType", ""), "Name": label(r), "ID": r.get("id", ""),
-            "Status": r.get("status", r.get("active", "")), "Match": mode,
-            "Type / specialty": "; ".join(filter(None, (codings(x) for x in
-                [*r.get("type", []), *r.get("specialty", [])] if isinstance(x, dict))))
-                if isinstance(r.get("type", []), list) else "",
-            "Address": "; ".join(a.get("text") or ", ".join(filter(None, [*a.get("line", []),
-                a.get("city"), a.get("state"), a.get("postalCode")])) for a in
-                r.get("address", []) if isinstance(a, dict)) if isinstance(r.get("address"), list)
-                else r.get("address", "")}
+            "Status": str(r.get("status", r.get("active", ""))), "Match": mode,
+            "Type / specialty": "; ".join(filter(None, (concepts(r.get("type")),
+                              concepts(r.get("specialty"))))),
+            "Address": address_text(r.get("address"))}
 
 def compare_rows(a, b):
     def view(r):
+        period = r.get("period", {})
         return {"Name": label(r), "Resource ID": r.get("id"),
-                "Identifiers": r.get("identifier", []), "Aliases": r.get("alias", []),
-                "Profiles": r.get("meta", {}).get("profile", []),
-                "Status": r.get("status", r.get("active")), "Period": r.get("period"),
-                "Type": r.get("type"), "References": references(r),
-                "Contact": r.get("contact"), "Address": r.get("address"),
+                "Identifiers": "\n".join(f"{i.get('value', '')} ({i.get('system', '')})" for i in r.get("identifier", [])),
+                "Aliases": "; ".join(r.get("alias", [])),
+                "Profiles": "\n".join(r.get("meta", {}).get("profile", [])),
+                "Status": r.get("status", r.get("active")),
+                "Period": " – ".join(period.get(k, "") for k in ("start", "end")) if period else "",
+                "Type": concepts(r.get("type")),
+                "References": "\n".join(f"{field}: {display or ref} ({ref})" if display else f"{field}: {ref}"
+                                         for field, ref, display in references(r)),
+                "Contact": "; ".join(t.get("value", "") for c in r.get("contact", []) for t in c.get("telecom", [])),
+                "Address": address_text(r.get("address")),
                 "Verification": verification(r), "Updated": r.get("meta", {}).get("lastUpdated")}
     av, bv = view(a), view(b)
     def display(v):
-        return "Not supplied" if v is None or v == [] else (
-            v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))
+        return "Not supplied" if v is None or v == "" else str(v)
     return [{"Field": k, "CMS NPD": display(av[k]), "Devoted": display(bv[k])} for k in av]
 
 def plan_match(a, b):
