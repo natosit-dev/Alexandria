@@ -1,0 +1,24 @@
+Alexandria
+Copyright 2026 Nat Osit
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Source provenance:
+- Standards-library foundation imported from natosit-dev/DIET, revision
+  86668705923364661e0a551f3d9a818ae8caf442.
+- alexandria/harvest/epic_probe.py and endpoint_analysis.py were copied
+  from natosit-dev/medilacra_fhir_engine, revision
+  8a372eb4e6d896c270d158bc80d199bd97257ef8, under apps/workbench/toolbench/.
+  Their original source was distributed with GPLv2 license text.
+
+On December 8, 2026 the project owner directed that Alexandria, including
+the owner's rights in the harvested modules, be licensed under Apache 2.0.
+This is an additional grant for the code whose rights the owner controls;
+it does not revoke prior grants or relicense the upstream repositories.
+The original harvest license is preserved in Git history at
+71c01f7e077e4a81c0c4b9f05c67022dbcd2c66eb403f732b5fa112f8ae18b0e.
+See docs/NPD_WORKBENCH.md for the full harvest manifest.
+
+Third-party dependencies, standards, implementation guides, terminology,
+downloaded material and public-directory data retain their respective terms.
+They are not licensed by this notice.

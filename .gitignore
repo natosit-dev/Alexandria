@@ -8,3 +8,17 @@ dist/
 *.spec
 *.sqlite*
 Alexandria-Library/
+
+# Local credentials and generated research exports
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+*.pfx
+/discovery.json
+/plan.json
+/dependencies.json
+/inventory.json
