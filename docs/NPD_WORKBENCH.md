@@ -31,15 +31,15 @@ python -m unittest discover -s tests -p 'test_directory_*.py' -v
 
 ## Harvest manifest
 
-Source: natosit-dev/medilacra_fhir_engine at commit 8a372eb4e6d896c270d158bc80d199bd97257ef8. The following are byte-preserving text copies, not a reimplementation:
+Source: natosit-dev/medilacra_fhir_engine at commit 8a372eb4e6d896c270d158bc80d199bd97257ef8. At the initial harvest, the following were byte-preserving text copies, not a reimplementation:
 
 | Original path | Destination under alexandria/harvest | Original blob |
 |---|---|---|
 | apps/workbench/toolbench/epic_probe.py | epic_probe.py | 9ef7d67d6c60656f5c61caefc0f369edbe6973b6 |
 | apps/workbench/toolbench/endpoint_analysis.py | endpoint_analysis.py | ba5711d3574d8ada515f9efff4639811ef430488 |
-| apps/workbench/LICENSE | LICENSE | d159169d1050894d3ea3b98e1c965c4058208fe1 |
+| apps/workbench/LICENSE | LICENSE (historical; superseded in Alexandria) | d159169d1050894d3ea3b98e1c965c4058208fe1 |
 
-Use existing URL normalization, public DNS check, no-redirect transport policy, limits, timestamp utility and capability resource matrix. New code generalizes bounded GET observation to directory resources and retains error responses. It uses Alexandria's existing atomic_json helper. No synthetic data, bulk collectors, employer-specific configurations, credentials or collected data copied. GPLv2 text retained with harvested code; owner must review rights and licensing for combined distribution before publication. No repository-wide licensing decision made here.
+Use existing URL normalization, public DNS check, no-redirect transport policy, limits, timestamp utility and capability resource matrix. New code generalizes bounded GET observation to directory resources and retains error responses. It uses Alexandria's existing atomic_json helper. No synthetic data, bulk collectors, employer-specific configurations, credentials or collected data copied. The original GPLv2 text was retained at harvest. On December 8, 2026, the project owner directed an Apache 2.0 release of Alexandria, including the owner's rights in the two harvested modules. The current root LICENSE applies; the historical license remains available in the original harvest commit and the source repository. See NOTICE. No other repository or prior grant is altered.
 
 ## Scope / limitations
 

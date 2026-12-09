@@ -1,29 +1,27 @@
 name: Directory workbench
 on:
   push:
-    branches: [feature/npd-workbench]
+    branches: [main, 'release/**']
   pull_request:
-    paths:
-      - 'alexandria/directory_workbench.py'
-      - 'alexandria/harvest/**'
-      - 'directory_app.py'
-      - 'alexandria/directory_views.py'
-      - 'alexandria/library_workspace.py'
-      - 'tests/test_directory_library_workspace.py'
-      - 'tests/test_directory_views.py'
-      - 'tests/test_directory_workbench.py'
-      - 'requirements-directory.txt'
-      - '.github/workflows/directory-workbench.yml'
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   offline:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.13']
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e . -r requirements-directory.txt
+      - run: python -m pip check
+      - run: alexandria --help
       - run: python -m compileall -q alexandria directory_app.py
       - run: python -m unittest discover -s tests -p 'test_directory_*.py' -v

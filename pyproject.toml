@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,15 +7,15 @@ name = "alexandria-fhir"
 version = "0.1.0"
 description = "Local-first FHIR reference workstation"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 dependencies = ["requests>=2.32,<3", "beautifulsoup4>=4.12,<5"]
 
 [project.optional-dependencies]
-desktop = ["PySide6>=6.8,<7"]
-dev = ["pytest>=8,<10", "pytest-qt>=4.4,<5", "pyinstaller>=6.11,<7"]
+dev = ["pytest>=8,<10"]
 
 [project.scripts]
 alexandria = "alexandria.cli:main"
-alexandria-desktop = "alexandria.desktop:main"
 
 [tool.setuptools.packages.find]
 include = ["alexandria*"]

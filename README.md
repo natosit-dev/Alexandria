@@ -502,11 +502,11 @@ The directory workbench harvests two modules and their original license from [Me
 - `apps/workbench/toolbench/epic_probe.py`
 - `apps/workbench/toolbench/endpoint_analysis.py`
 
-Their original [GPLv2 license text](alexandria/harvest/LICENSE) is retained. The detailed source-to-destination manifest is in [docs/NPD_WORKBENCH.md](docs/NPD_WORKBENCH.md).
+The modules were originally harvested with the source project's GPLv2 license. On December 8, 2026, the project owner directed that Alexandria, including the owner's rights in these modules, be released under Apache 2.0. The original harvest and its license remain documented in Git history. See [NOTICE](NOTICE) and the [harvest manifest](docs/NPD_WORKBENCH.md).
 
 The harvested module contents were checked against the source after copying. No synthetic patient generator, employer-specific configuration, credentials or live observation dataset was copied into the repository.
 
-The repository does not currently have a verified repository-wide license grant. Combined distribution rights and licensing remain an owner review item; the presence of a license for the harvested code should not be interpreted as a license grant for the entire repository. Acquired standards and other third-party artifacts remain subject to their respective publishers' terms.
+Alexandria source code and project documentation are licensed under the [Apache License, Version 2.0](LICENSE), to the extent the project owner holds the applicable rights. This grant does not change the licenses of other repositories, earlier distributions, dependencies, or acquired standards and other third-party artifacts. Those retain their respective terms.
 
 ### Project references
 
